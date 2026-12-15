@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-keizu-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKeizu",
+  "ontologySha256": "7fc611cb8e48cbb50a1ffbbdf62e6e9eeda522976ba49f4c450083ee6f2711f3",
+  "ontologyMetadataSha256": "4dc9962e5d4b97ca3abd100aac2b1254a2f80242a012fc1e4281de5597c2a815",
+  "sdkTreeSha256": "6b56e4b05f4626918ad7388b2d01acccb5bc9432c3306b26140cf55db6525949",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "99d496657b95010d073707ae3e5cf228d94f4f530e4cbdea5db631f2df6a5928"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "8ccdb128fc774746eda3cd8b3a07cbae54527f010399301578d8cffdc19081ec"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "2a4ca3ae05b8f6e29ca0374a67f5378b098ee4dc56eed44fb4a017aa9f5414d0"
+    },
+    {
+      "path": "sdk/ontology/actions/archiveSocialPost.ts",
+      "sha256": "4eedf0c5772da23f42796c0362b9ae28e48a69b0a48a871dbc6f2222d9802d93"
+    },
+    {
+      "path": "sdk/ontology/actions/recordMoneyFlow.ts",
+      "sha256": "40aebd78faaabea5d7f0ba390e8fe50ee3b1dd77f6d49c733233337b39b1a899"
+    },
+    {
+      "path": "sdk/ontology/actions/registerPublicRole.ts",
+      "sha256": "877c7cd47ca47e0e4a3a241c3d791b652e4b963e640e4f788a992302ea3d551d"
+    },
+    {
+      "path": "sdk/ontology/actions/verifySourceRegistry.ts",
+      "sha256": "a359ad54f30c61ccdcca3c27c111f2301301739061400232b1ee9cb3bcb18b3f"
+    },
+    {
+      "path": "sdk/ontology/actions/weaveRelationEdge.ts",
+      "sha256": "321589e8bb09a56169a46a3be84bc3a2e108a53db08ff8486714f07ad532ea50"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "337e543d861f2e113b9d2cca689ec6b10956aaff15884c28f2697a83c393e681"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "19dc8ff68cbfaa4c2335ec0b01fa7f19404dd97be74308522814a421887e5001"
+    },
+    {
+      "path": "sdk/ontology/objects/CommitteeMembership.ts",
+      "sha256": "4f3dfde89c3349aa08a1cc074819cbc74c7cfb5b810d683417954d11e76eb5db"
+    },
+    {
+      "path": "sdk/ontology/objects/MoneyFlowObservation.ts",
+      "sha256": "c9468922b981e0d8fb0220f1d5231de4515470039fe79f4af6fba02ceef268c4"
+    },
+    {
+      "path": "sdk/ontology/objects/PublicRole.ts",
+      "sha256": "6baef0e795620840d2fecc487e5682e87f02ec96f79b33554cfe7c7272e3438e"
+    },
+    {
+      "path": "sdk/ontology/objects/RelationEdge.ts",
+      "sha256": "b7e606beb5ed54e83117025d233579fda7e0e871024f57a1a7f43e02e9002583"
+    },
+    {
+      "path": "sdk/ontology/objects/SocialPost.ts",
+      "sha256": "3a029f362c2a4b56232def8aa79b742b3bcd73e08059502ea44948e96eb83071"
+    },
+    {
+      "path": "sdk/ontology/objects/SourceRegistryEntry.ts",
+      "sha256": "a99ccfe2ba023d57408a3a2cf2c59fa02eb6fc757e6b2d0f1bf90ef22732d9a3"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
