@@ -18,25 +18,34 @@ import type {
 
 export namespace MoneyFlowObservation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'flowAmount'
-    | 'flowCurrency'
-    | 'flowDate'
     | 'flowDirection'
     | 'governanceStatus'
+    | 'isVerified'
+    | 'observationDate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceRegistryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly involvedRoles: PublicRole.ObjectSet;
-    readonly sourceRegistry: $SingleLinkAccessor<SourceRegistryEntry>;
+    readonly publicRole: $SingleLinkAccessor<PublicRole>;
+    readonly sourceRegistryEntry: $SingleLinkAccessor<SourceRegistryEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,18 +79,6 @@ export namespace MoneyFlowObservation {
     /**
      *   property status: active
      *
-     *   display name: 'FlowCurrency'
-     */
-    readonly flowCurrency: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FlowDate'
-     */
-    readonly flowDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'FlowDirection'
      */
     readonly flowDirection: $PropType['string'] | undefined;
@@ -91,6 +88,30 @@ export namespace MoneyFlowObservation {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationDate'
+     */
+    readonly observationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface MoneyFlowObservation extends $ObjectTypeDefinition {
     strictProps: MoneyFlowObservation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MoneyFlowObservation';
-    description: 'A disclosed financial transaction or funding observation connected to government actors, recorded as fact without inference.';
+    description: 'A sourced observation of a monetary transaction or financial disclosure connected to a public role.';
     displayName: 'Money Flow Observation';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface MoneyFlowObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      involvedRoles: $ObjectMetadata.Link<PublicRole, true>;
-      sourceRegistry: $ObjectMetadata.Link<SourceRegistryEntry, false>;
+      publicRole: $ObjectMetadata.Link<PublicRole, false>;
+      sourceRegistryEntry: $ObjectMetadata.Link<SourceRegistryEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,18 +221,6 @@ export interface MoneyFlowObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowCurrency'
-       */
-      flowCurrency: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FlowDate'
-       */
-      flowDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'FlowDirection'
        */
       flowDirection: $PropertyDef<'string', 'nullable', 'single'>;
@@ -215,6 +230,30 @@ export interface MoneyFlowObservation extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationDate'
+       */
+      observationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

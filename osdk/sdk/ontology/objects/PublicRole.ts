@@ -4,7 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CommitteeMembership } from './CommitteeMembership.js';
 import type { MoneyFlowObservation } from './MoneyFlowObservation.js';
 import type { RelationEdge } from './RelationEdge.js';
-import type { SocialPost } from './SocialPost.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,12 +22,15 @@ import type {
 export namespace PublicRole {
   export type PropertyKeys =
     | 'appointmentDate'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isCurrent'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'roleTitle'
     | 'sourceRegistryId'
     | 'termEndDate'
@@ -34,10 +38,11 @@ export namespace PublicRole {
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly committeeMemberships: CommitteeMembership.ObjectSet;
-    readonly moneyFlows: $SingleLinkAccessor<MoneyFlowObservation>;
-    readonly relationEdges: $SingleLinkAccessor<RelationEdge>;
-    readonly socialPosts: $SingleLinkAccessor<SocialPost>;
+    readonly moneyFlowObservations: MoneyFlowObservation.ObjectSet;
+    readonly relationEdge: $SingleLinkAccessor<RelationEdge>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -47,6 +52,12 @@ export namespace PublicRole {
      *   display name: 'AppointmentDate'
      */
     readonly appointmentDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +94,18 @@ export namespace PublicRole {
      *   display name: 'IsCurrent'
      */
     readonly isCurrent: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +166,7 @@ export interface PublicRole extends $ObjectTypeDefinition {
     strictProps: PublicRole.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PublicRole';
-    description: 'A disclosed public office or appointment held by a government actor, serving as the anchor node for relation weaving.';
+    description: 'A disclosed public office or appointment held by a government actor, serving as the anchor node for the accountability map.';
     displayName: 'Public Role';
     icon: {
       type: 'blueprint';
@@ -152,16 +175,17 @@ export interface PublicRole extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       committeeMemberships: $ObjectMetadata.Link<CommitteeMembership, true>;
-      moneyFlows: $ObjectMetadata.Link<MoneyFlowObservation, false>;
-      relationEdges: $ObjectMetadata.Link<RelationEdge, false>;
-      socialPosts: $ObjectMetadata.Link<SocialPost, false>;
+      moneyFlowObservations: $ObjectMetadata.Link<MoneyFlowObservation, true>;
+      relationEdge: $ObjectMetadata.Link<RelationEdge, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,6 +197,12 @@ export interface PublicRole extends $ObjectTypeDefinition {
        *   display name: 'AppointmentDate'
        */
       appointmentDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,6 +239,18 @@ export interface PublicRole extends $ObjectTypeDefinition {
        *   display name: 'IsCurrent'
        */
       isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-keizu under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objPublicRole = defineObject({
   apiName: "PublicRole",
   displayName: "Public Role",
   pluralDisplayName: "Public Roles",
-  description: "A disclosed public office or appointment held by a government actor, serving as the anchor node for relation weaving.",
+  description: "A disclosed public office or appointment held by a government actor, serving as the anchor node for the accountability map.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -95,10 +139,13 @@ export const objPublicRole = defineObject({
     termEndDate: ts(),
     isCurrent: bool(),
     sourceRegistryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +155,24 @@ export const objCommitteeMembership = defineObject({
   apiName: "CommitteeMembership",
   displayName: "Committee Membership",
   pluralDisplayName: "Committee Memberships",
-  description: "A sourced record linking a public role to a specific committee or commission, capturing composition facts.",
+  description: "A record of a public role's membership in a specific government committee or commission.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     committeeName: str(),
-    membershipType: str(),
+    membershipRole: str(),
     joinedDate: ts(),
     leftDate: ts(),
-    sourceDocumentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isChairperson: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +182,24 @@ export const objMoneyFlowObservation = defineObject({
   apiName: "MoneyFlowObservation",
   displayName: "Money Flow Observation",
   pluralDisplayName: "Money Flow Observations",
-  description: "A disclosed financial transaction or funding observation connected to government actors, recorded as fact without inference.",
+  description: "A sourced observation of a monetary transaction or financial disclosure connected to a public role.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     flowAmount: dbl(),
-    flowCurrency: str(),
-    flowDate: ts(),
     flowDirection: str(),
+    observationDate: ts(),
     sourceRegistryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,45 +209,24 @@ export const objRelationEdge = defineObject({
   apiName: "RelationEdge",
   displayName: "Relation Edge",
   pluralDisplayName: "Relation Edges",
-  description: "A sourced edge in the relation graph connecting two government actors or entities, typed by disclosed relationship category.",
+  description: "A directed edge in the relation graph connecting two public-role nodes, sourced from disclosed documents.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     edgeType: str(),
-    confidenceLevel: str(),
-    firstObservedDate: ts(),
-    sourceDocumentId: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSocialPost = defineObject({
-  apiName: "SocialPost",
-  displayName: "Social Post",
-  pluralDisplayName: "Social Posts",
-  description: "A captured social media or public statement post used as a signal source for relation weaving, stored as raw disclosed content.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    postContent: str(),
-    postTimestamp: ts(),
-    platformName: str(),
-    postUrl: str(),
+    confidenceLevel: dbl(),
+    weaveTimestamp: ts(),
+    sourceRegistryId: str(),
     isArchived: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +236,57 @@ export const objSourceRegistryEntry = defineObject({
   apiName: "SourceRegistryEntry",
   displayName: "Source Registry Entry",
   pluralDisplayName: "Source Registry Entrys",
-  description: "A catalog entry in the provenance registry tracking the origin, credibility, and disclosure status of each data source.",
+  description: "A registered and verified source document or disclosure used as provenance for keizu records.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceName: str(),
     sourceUrl: str(),
-    credibilityTier: str(),
-    lastVerifiedDate: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceType: str(),
+    registrationDate: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRoleHoldsCommitteeMembership = defineLink({
-  apiName: "roleHoldsCommitteeMembership",
+export const objSocialPost = defineObject({
+  apiName: "SocialPost",
+  displayName: "Social Post",
+  pluralDisplayName: "Social Posts",
+  description: "A publicly posted statement or social media post ingested as a potential signal for relation weaving.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    postContent: str(),
+    postTimestamp: ts(),
+    platform: str(),
+    isArchived: bool(),
+    sourceRegistryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkPublicRoleHasCommitteeMembership = defineLink({
+  apiName: "publicRoleHasCommitteeMembership",
   one: {
     object: objPublicRole,
     metadata: {
@@ -238,112 +299,158 @@ export const linkRoleHoldsCommitteeMembership = defineLink({
   toMany: {
     object: objCommitteeMembership,
     metadata: {
-      apiName: "holdingRole",
-      displayName: "holdingRole",
-      pluralDisplayName: "holdingRole",
+      apiName: "publicRole",
+      displayName: "publicRole",
+      pluralDisplayName: "publicRole",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMoneyFlowInvolvesRole = defineLink({
-  apiName: "moneyFlowInvolvesRole",
+export const linkPublicRoleHasMoneyFlow = defineLink({
+  apiName: "publicRoleHasMoneyFlow",
   one: {
-    object: objMoneyFlowObservation,
+    object: objPublicRole,
     metadata: {
-      apiName: "involvedRoles",
-      displayName: "involvedRoles",
-      pluralDisplayName: "involvedRoles",
+      apiName: "moneyFlowObservations",
+      displayName: "moneyFlowObservations",
+      pluralDisplayName: "moneyFlowObservations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPublicRole,
+    object: objMoneyFlowObservation,
     metadata: {
-      apiName: "moneyFlows",
-      displayName: "moneyFlows",
-      pluralDisplayName: "moneyFlows",
+      apiName: "publicRole",
+      displayName: "publicRole",
+      pluralDisplayName: "publicRole",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRelationEdgeConnectsRoles = defineLink({
-  apiName: "relationEdgeConnectsRoles",
+export const linkRelationEdgeConnectsPublicRole = defineLink({
+  apiName: "relationEdgeConnectsPublicRole",
   one: {
     object: objRelationEdge,
     metadata: {
-      apiName: "connectedRoles",
-      displayName: "connectedRoles",
-      pluralDisplayName: "connectedRoles",
+      apiName: "connectedPublicRoles",
+      displayName: "connectedPublicRoles",
+      pluralDisplayName: "connectedPublicRoles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPublicRole,
     metadata: {
-      apiName: "relationEdges",
-      displayName: "relationEdges",
-      pluralDisplayName: "relationEdges",
+      apiName: "relationEdge",
+      displayName: "relationEdge",
+      pluralDisplayName: "relationEdge",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSocialPostMentionsRole = defineLink({
-  apiName: "socialPostMentionsRole",
-  one: {
-    object: objSocialPost,
-    metadata: {
-      apiName: "mentionedRoles",
-      displayName: "mentionedRoles",
-      pluralDisplayName: "mentionedRoles",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPublicRole,
-    metadata: {
-      apiName: "socialPosts",
-      displayName: "socialPosts",
-      pluralDisplayName: "socialPosts",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSourceRegistryDocumentsObservation = defineLink({
-  apiName: "sourceRegistryDocumentsObservation",
+export const linkSourceRegistryEntryProvenances = defineLink({
+  apiName: "sourceRegistryEntryProvenances",
   one: {
     object: objSourceRegistryEntry,
     metadata: {
-      apiName: "documentedObservations",
-      displayName: "documentedObservations",
-      pluralDisplayName: "documentedObservations",
+      apiName: "provenancedObservations",
+      displayName: "provenancedObservations",
+      pluralDisplayName: "provenancedObservations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMoneyFlowObservation,
     metadata: {
-      apiName: "sourceRegistry",
-      displayName: "sourceRegistry",
-      pluralDisplayName: "sourceRegistry",
+      apiName: "sourceRegistryEntry",
+      displayName: "sourceRegistryEntry",
+      pluralDisplayName: "sourceRegistryEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkSourceRegistryEntryProvenancesSocialPost = defineLink({
+  apiName: "sourceRegistryEntryProvenancesSocialPost",
+  one: {
+    object: objSourceRegistryEntry,
+    metadata: {
+      apiName: "provenancedSocialPosts",
+      displayName: "provenancedSocialPosts",
+      pluralDisplayName: "provenancedSocialPosts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSocialPost,
+    metadata: {
+      apiName: "sourceRegistryEntry",
+      displayName: "sourceRegistryEntry",
+      pluralDisplayName: "sourceRegistryEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "keizuPowerRelationsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "keizuPowerRelationsGovernedRecords",
+      displayName: "keizuPowerRelationsGovernedRecords",
+      pluralDisplayName: "keizuPowerRelationsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPublicRole,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "keizuPowerRelationsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "keizuPowerRelationsDomainItems",
+      displayName: "keizuPowerRelationsDomainItems",
+      pluralDisplayName: "keizuPowerRelationsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPublicRole,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterPublicRole = defineCreateObjectAction({
   objectType: objPublicRole,
   apiName: "register-public-role",
   displayName: "Register Public Role",
-  description: "Create a new public role record from a disclosed source, linking it to the source registry entry.",
+  description: "Registers a new public role node into the accountability map with mandatory source provenance.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -358,36 +465,17 @@ export const actionRegisterPublicRole = defineCreateObjectAction({
   },
 });
 
-export const actionWeaveRelationEdge = defineCreateObjectAction({
-  objectType: objRelationEdge,
-  apiName: "weave-relation-edge",
-  displayName: "Weave Relation Edge",
-  description: "Create or update a relation edge connecting two public roles based on sourced evidence, recording confidence level and verification status.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    edgeType: reqStr(),
-    confidenceLevel: reqStr(),
-    firstObservedDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
 export const actionRecordMoneyFlow = defineCreateObjectAction({
   objectType: objMoneyFlowObservation,
   apiName: "record-money-flow",
   displayName: "Record Money Flow",
-  description: "Log a disclosed financial flow observation and associate it with the relevant public roles and source registry.",
+  description: "Records a sourced monetary observation linked to a public role and its source registry entry.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     flowAmount: reqDbl(),
-    flowCurrency: reqStr(),
-    flowDate: reqTs(),
+    flowDirection: reqStr(),
+    observationDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,17 +484,17 @@ export const actionRecordMoneyFlow = defineCreateObjectAction({
   },
 });
 
-export const actionArchiveSocialPost = defineCreateObjectAction({
-  objectType: objSocialPost,
-  apiName: "archive-social-post",
-  displayName: "Archive Social Post",
-  description: "Mark a social post as archived for preservation and link it to the public roles it mentions.",
+export const actionWeaveRelationEdge = defineCreateObjectAction({
+  objectType: objRelationEdge,
+  apiName: "weave-relation-edge",
+  displayName: "Weave Relation Edge",
+  description: "Creates a directed edge between two public-role nodes based on corroborated source evidence.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    postContent: reqStr(),
-    postTimestamp: reqTs(),
-    platformName: reqStr(),
+    edgeType: reqStr(),
+    confidenceLevel: reqDbl(),
+    weaveTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +507,32 @@ export const actionVerifySourceRegistry = defineCreateObjectAction({
   objectType: objSourceRegistryEntry,
   apiName: "verify-source-registry",
   displayName: "Verify Source Registry",
-  description: "Update the last verified date and credibility tier for a source registry entry after independent cross-referencing.",
+  description: "Marks a source registry entry as verified after passing integrity and provenance checks.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceName: reqStr(),
     sourceUrl: reqStr(),
-    credibilityTier: reqStr(),
+    sourceType: reqStr(),
+    registrationDate: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionArchiveSocialPost = defineCreateObjectAction({
+  objectType: objSocialPost,
+  apiName: "archive-social-post",
+  displayName: "Archive Social Post",
+  description: "Archives a social post record that has been fully ingested and no longer requires active processing.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    postContent: reqStr(),
+    postTimestamp: reqTs(),
+    platform: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
