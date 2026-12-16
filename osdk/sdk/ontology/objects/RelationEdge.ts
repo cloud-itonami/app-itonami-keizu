@@ -17,30 +17,39 @@ import type {
 
 export namespace RelationEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'confidenceLevel'
     | 'createdAt'
     | 'edgeType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstObservedDate'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'sourceDocumentId'
+    | 'isArchived'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceRegistryId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'weaveTimestamp';
 
   export interface Links {
-    readonly connectedRoles: PublicRole.ObjectSet;
+    readonly connectedPublicRoles: PublicRole.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ConfidenceLevel'
      */
-    readonly confidenceLevel: $PropType['string'] | undefined;
+    readonly confidenceLevel: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +83,33 @@ export namespace RelationEdge {
     /**
      *   property status: active
      *
-     *   display name: 'FirstObservedDate'
-     */
-    readonly firstObservedDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsArchived'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceDocumentId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceDocumentId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRegistryId'
+     */
+    readonly sourceRegistryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +122,12 @@ export namespace RelationEdge {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WeaveTimestamp'
+     */
+    readonly weaveTimestamp: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface RelationEdge extends $ObjectTypeDefinition {
     strictProps: RelationEdge.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RelationEdge';
-    description: 'A sourced edge in the relation graph connecting two government actors or entities, typed by disclosed relationship category.';
+    description: 'A directed edge in the relation graph connecting two public-role nodes, sourced from disclosed documents.';
     displayName: 'Relation Edge';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface RelationEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      connectedRoles: $ObjectMetadata.Link<PublicRole, true>;
+      connectedPublicRoles: $ObjectMetadata.Link<PublicRole, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,15 @@ export interface RelationEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ConfidenceLevel'
        */
-      confidenceLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      confidenceLevel: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +224,33 @@ export interface RelationEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstObservedDate'
-       */
-      firstObservedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsArchived'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceDocumentId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceDocumentId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRegistryId'
+       */
+      sourceRegistryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +263,12 @@ export interface RelationEdge extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WeaveTimestamp'
+       */
+      weaveTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.RelationEdge';
     status: 'ACTIVE';

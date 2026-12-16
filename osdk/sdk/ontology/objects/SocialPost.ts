@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PublicRole } from './PublicRole.js';
+import type { SourceRegistryEntry } from './SourceRegistryEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace SocialPost {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isArchived'
-    | 'platformName'
+    | 'ontologyVerificationState'
+    | 'platform'
     | 'postContent'
     | 'postTimestamp'
-    | 'postUrl'
+    | 'repositoryAnchorId'
+    | 'sourceRegistryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly mentionedRoles: PublicRole.ObjectSet;
+    readonly sourceRegistryEntry: $SingleLinkAccessor<SourceRegistryEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +83,15 @@ export namespace SocialPost {
     /**
      *   property status: active
      *
-     *   display name: 'PlatformName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly platformName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Platform'
+     */
+    readonly platform: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +107,15 @@ export namespace SocialPost {
     /**
      *   property status: active
      *
-     *   display name: 'PostUrl'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly postUrl: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRegistryId'
+     */
+    readonly sourceRegistryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface SocialPost extends $ObjectTypeDefinition {
     strictProps: SocialPost.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialPost';
-    description: 'A captured social media or public statement post used as a signal source for relation weaving, stored as raw disclosed content.';
+    description: 'A publicly posted statement or social media post ingested as a potential signal for relation weaving.';
     displayName: 'Social Post';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface SocialPost extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      mentionedRoles: $ObjectMetadata.Link<PublicRole, true>;
+      sourceRegistryEntry: $ObjectMetadata.Link<SourceRegistryEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +224,15 @@ export interface SocialPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlatformName'
+       *   display name: 'OntologyVerificationState'
        */
-      platformName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Platform'
+       */
+      platform: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +248,15 @@ export interface SocialPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PostUrl'
+       *   display name: 'RepositoryAnchorId'
        */
-      postUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRegistryId'
+       */
+      sourceRegistryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

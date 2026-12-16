@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-keizu")
   (:iri-base "https://itonami.cloud/ns/keizu-power-relations#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :keizu-power-relations/PublicRole
     (:extends [:kotoba/Resource])
-    (:implements [:keizu-power-relations/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :keizu-power-relations/entityId)
     (:required [:keizu-power-relations/entityId :keizu-power-relations/roleTitle :keizu-power-relations/appointmentDate :keizu-power-relations/termEndDate :keizu-power-relations/isCurrent :keizu-power-relations/sourceRegistryId])
-    (:invariant "A PublicRoleAggregate must contain only disclosed facts; no derived influence, guilt, or person-score properties may exist on this aggregate")
-    (:meaning "Aggregate root for all facts about a single public role, enforcing that no guilt or influence score is stored on the aggregate."))
+    (:invariant "Every PublicRole must be linked to at least one SourceRegistryEntry before admission; no PublicRole may exist without provenance.")
+    (:meaning "Aggregate root for the accountability map"))
 
   (class :keizu-power-relations/CommitteeMembership
     (:extends [:kotoba/Resource])
-    (:implements [:keizu-power-relations/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :keizu-power-relations/entityId)
-    (:required [:keizu-power-relations/entityId :keizu-power-relations/committeeName :keizu-power-relations/membershipType :keizu-power-relations/joinedDate :keizu-power-relations/leftDate :keizu-power-relations/sourceDocumentId])
-    (:invariant "Every RelationEdge must reference a SourceRegistryEntry and have a non-null confidenceLevel; edges without provenance must be rejected at we")
-    (:meaning "Ensures that every relation edge in the graph is backed by at least one source registry entry and carries a disclosed confidence level."))
+    (:required [:keizu-power-relations/entityId :keizu-power-relations/committeeName :keizu-power-relations/membershipRole :keizu-power-relations/joinedDate :keizu-power-relations/leftDate :keizu-power-relations/isChairperson])
+    (:invariant "A RelationEdge may only be woven when both endpoint PublicRoles are registered and at least one SourceRegistryEntry corroborates the edge.")
+    (:meaning "Graph weaving invariant enforcer"))
 
   (class :keizu-power-relations/MoneyFlowObservation
     (:extends [:kotoba/Resource])
-    (:implements [:keizu-power-relations/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :keizu-power-relations/entityId)
-    (:required [:keizu-power-relations/entityId :keizu-power-relations/flowAmount :keizu-power-relations/flowCurrency :keizu-power-relations/flowDate :keizu-power-relations/flowDirection :keizu-power-relations/sourceRegistryId])
-    (:invariant "MoneyFlowObservation records must not be aggregated into composite influence scores; each observation stands alone as a disclosed fact.")
-    (:meaning "Enforces that money flow observations are recorded as raw disclosed facts without aggregation into influence metrics."))
+    (:required [:keizu-power-relations/entityId :keizu-power-relations/flowAmount :keizu-power-relations/flowDirection :keizu-power-relations/observationDate :keizu-power-relations/sourceRegistryId :keizu-power-relations/isVerified])
+    (:invariant "A MoneyFlowObservation requires isVerified=true and a valid sourceRegistryId before it may be included in the aggregate accountability map.")
+    (:meaning "Financial observation admission gate"))
 
   (class :keizu-power-relations/RelationEdge
     (:extends [:kotoba/Resource])
-    (:implements [:keizu-power-relations/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :keizu-power-relations/entityId)
-    (:required [:keizu-power-relations/entityId :keizu-power-relations/edgeType :keizu-power-relations/confidenceLevel :keizu-power-relations/firstObservedDate :keizu-power-relations/sourceDocumentId :keizu-power-relations/isVerified])
-    (:invariant "Every observation object must have a non-null sourceRegistryId or sourceDocumentId that resolves to an active SourceRegistryEntry.")
-    (:meaning "Guarantees that every observation object (money flow, relation edge, committee membership, social post) traces back to a registered source."))
-
-  (class :keizu-power-relations/SocialPost
-    (:extends [:kotoba/Resource])
-    (:implements [:keizu-power-relations/DomainGovernedArtifact])
-    (:primary-key :keizu-power-relations/entityId)
-    (:required [:keizu-power-relations/entityId :keizu-power-relations/postContent :keizu-power-relations/postTimestamp :keizu-power-relations/platformName :keizu-power-relations/postUrl :keizu-power-relations/isArchived])
-    (:invariant "For any given PublicRole and committeeName combination, at most one CommitteeMembership may have isCurrent=true or overlapping active date r")
-    (:meaning "Maintains temporal consistency of committee membership records, ensuring no overlapping active memberships for the same role-committee pair."))
+    (:required [:keizu-power-relations/entityId :keizu-power-relations/edgeType :keizu-power-relations/confidenceLevel :keizu-power-relations/weaveTimestamp :keizu-power-relations/sourceRegistryId :keizu-power-relations/isArchived])
+    (:invariant "A SourceRegistryEntry must carry a non-empty validationDigest and isVerified flag before any downstream object may reference it as provenanc")
+    (:meaning "Source provenance integrity boundary"))
 
   (class :keizu-power-relations/SourceRegistryEntry
     (:extends [:kotoba/Resource])
-    (:implements [:keizu-power-relations/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :keizu-power-relations/entityId)
-    (:required [:keizu-power-relations/entityId :keizu-power-relations/sourceName :keizu-power-relations/sourceUrl :keizu-power-relations/credibilityTier :keizu-power-relations/lastVerifiedDate :keizu-power-relations/isActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A catalog entry in the provenance registry tracking the origin, credibility, and disclosure status of each data source."))
+    (:required [:keizu-power-relations/entityId :keizu-power-relations/sourceUrl :keizu-power-relations/sourceType :keizu-power-relations/registrationDate :keizu-power-relations/isVerified])
+    (:invariant "A SocialPost may only be ingested into the relation graph when its sourceRegistryId resolves to a verified SourceRegistryEntry.")
+    (:meaning "Social signal ingestion boundary"))
 
-  (relation :keizu-power-relations/roleHoldsCommitteeMembership
+  (class :keizu-power-relations/SocialPost
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :keizu-power-relations/entityId)
+    (:required [:keizu-power-relations/entityId :keizu-power-relations/postContent :keizu-power-relations/postTimestamp :keizu-power-relations/platform :keizu-power-relations/isArchived :keizu-power-relations/sourceRegistryId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A publicly posted statement or social media post ingested as a potential signal for relation weaving."))
+
+  (relation :keizu-power-relations/publicRoleHasCommitteeMembership
     (:from :keizu-power-relations/PublicRole)
     (:to :keizu-power-relations/CommitteeMembership)
     (:foreign-key :keizu-power-relations/entityId))
 
-  (relation :keizu-power-relations/moneyFlowInvolvesRole
-    (:from :keizu-power-relations/MoneyFlowObservation)
-    (:to :keizu-power-relations/PublicRole)
+  (relation :keizu-power-relations/publicRoleHasMoneyFlow
+    (:from :keizu-power-relations/PublicRole)
+    (:to :keizu-power-relations/MoneyFlowObservation)
     (:foreign-key :keizu-power-relations/entityId))
 
-  (relation :keizu-power-relations/relationEdgeConnectsRoles
+  (relation :keizu-power-relations/relationEdgeConnectsPublicRole
     (:from :keizu-power-relations/RelationEdge)
     (:to :keizu-power-relations/PublicRole)
     (:foreign-key :keizu-power-relations/entityId))
 
-  (relation :keizu-power-relations/socialPostMentionsRole
-    (:from :keizu-power-relations/SocialPost)
-    (:to :keizu-power-relations/PublicRole)
-    (:foreign-key :keizu-power-relations/entityId))
-
-  (relation :keizu-power-relations/sourceRegistryDocumentsObservation
+  (relation :keizu-power-relations/sourceRegistryEntryProvenances
     (:from :keizu-power-relations/SourceRegistryEntry)
     (:to :keizu-power-relations/MoneyFlowObservation)
     (:foreign-key :keizu-power-relations/entityId))
+
+  (relation :keizu-power-relations/sourceRegistryEntryProvenancesSocialPost
+    (:from :keizu-power-relations/SourceRegistryEntry)
+    (:to :keizu-power-relations/SocialPost)
+    (:foreign-key :keizu-power-relations/entityId))
+
+  (cross-relation :keizu-power-relations/keizuPowerRelationsToRepositoryAnchor
+    (:from :keizu-power-relations/PublicRole)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :keizu-power-relations/repositoryAnchorId))
+
+  (cross-relation :keizu-power-relations/keizuPowerRelationsToCanonicalParent
+    (:from :keizu-power-relations/PublicRole)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :keizu-power-relations/canonicalTargetId))
 
   (action :keizu-power-relations/register-public-role
     (:target :keizu-power-relations/PublicRole)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new public role record from a disclosed source, linking it to the source registry entry."))
-
-  (action :keizu-power-relations/weave-relation-edge
-    (:target :keizu-power-relations/RelationEdge)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Create or update a relation edge connecting two public roles based on sourced evidence, recording confidence level and verification status."))
+    (:meaning "Registers a new public role node into the accountability map with mandatory source provenance."))
 
   (action :keizu-power-relations/record-money-flow
     (:target :keizu-power-relations/MoneyFlowObservation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Log a disclosed financial flow observation and associate it with the relevant public roles and source registry."))
+    (:meaning "Records a sourced monetary observation linked to a public role and its source registry entry."))
 
-  (action :keizu-power-relations/archive-social-post
-    (:target :keizu-power-relations/SocialPost)
+  (action :keizu-power-relations/weave-relation-edge
+    (:target :keizu-power-relations/RelationEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a social post as archived for preservation and link it to the public roles it mentions."))
+    (:meaning "Creates a directed edge between two public-role nodes based on corroborated source evidence."))
 
   (action :keizu-power-relations/verify-source-registry
     (:target :keizu-power-relations/SourceRegistryEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update the last verified date and credibility tier for a source registry entry after independent cross-referencing."))
+    (:meaning "Marks a source registry entry as verified after passing integrity and provenance checks."))
+
+  (action :keizu-power-relations/archive-social-post
+    (:target :keizu-power-relations/SocialPost)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Archives a social post record that has been fully ingested and no longer requires active processing."))
 
 )

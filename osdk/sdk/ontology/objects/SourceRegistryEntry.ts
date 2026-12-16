@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MoneyFlowObservation } from './MoneyFlowObservation.js';
+import type { SocialPost } from './SocialPost.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,39 @@ import type {
 
 export namespace SourceRegistryEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'credibilityTier'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastVerifiedDate'
-    | 'sourceName'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'registrationDate'
+    | 'repositoryAnchorId'
+    | 'sourceType'
     | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly documentedObservations: MoneyFlowObservation.ObjectSet;
+    readonly provenancedObservations: MoneyFlowObservation.ObjectSet;
+    readonly provenancedSocialPosts: SocialPost.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CredibilityTier'
+     *   display name: 'CreatedAt'
      */
-    readonly credibilityTier: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +78,33 @@ export namespace SourceRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsVerified'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastVerifiedDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceName'
+     *   display name: 'RegistrationDate'
      */
-    readonly sourceName: $PropType['string'] | undefined;
+    readonly registrationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceType'
+     */
+    readonly sourceType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface SourceRegistryEntry extends $ObjectTypeDefinition {
     strictProps: SourceRegistryEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourceRegistryEntry';
-    description: 'A catalog entry in the provenance registry tracking the origin, credibility, and disclosure status of each data source.';
+    description: 'A registered and verified source document or disclosure used as provenance for keizu records.';
     displayName: 'Source Registry Entry';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface SourceRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documentedObservations: $ObjectMetadata.Link<MoneyFlowObservation, true>;
+      provenancedObservations: $ObjectMetadata.Link<MoneyFlowObservation, true>;
+      provenancedSocialPosts: $ObjectMetadata.Link<SocialPost, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +178,15 @@ export interface SourceRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CredibilityTier'
+       *   display name: 'CreatedAt'
        */
-      credibilityTier: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +214,33 @@ export interface SourceRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsVerified'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedDate'
+       *   display name: 'OntologyVerificationState'
        */
-      lastVerifiedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceName'
+       *   display name: 'RegistrationDate'
        */
-      sourceName: $PropertyDef<'string', 'nullable', 'single'>;
+      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceType'
+       */
+      sourceType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

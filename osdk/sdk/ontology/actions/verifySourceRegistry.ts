@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifySourceRegistry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    credibilityTier: {
-      displayName: 'CredibilityTier';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,20 +47,32 @@ export namespace verifySourceRegistry {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastVerifiedDate: {
-      displayName: 'LastVerifiedDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    registrationDate: {
+      displayName: 'RegistrationDate';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
-    sourceName: {
-      displayName: 'SourceName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceType: {
+      displayName: 'SourceType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +98,12 @@ export namespace verifySourceRegistry {
   };
 
   /**
-   * Update the last verified date and credibility tier for a source registry entry after independent cross-referencing.
+   * Marks a source registry entry as verified after passing integrity and provenance checks.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly credibilityTier: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,11 +113,15 @@ export namespace verifySourceRegistry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastVerifiedDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceName: ActionParam.PrimitiveType<'string'>;
+    readonly registrationDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceType: ActionParam.PrimitiveType<'string'>;
 
     readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +133,7 @@ export namespace verifySourceRegistry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update the last verified date and credibility tier for a source registry entry after independent cross-referencing.
+     * Marks a source registry entry as verified after passing integrity and provenance checks.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifySourceRegistry.Params,
@@ -132,21 +148,23 @@ export namespace verifySourceRegistry {
 }
 
 /**
- * Update the last verified date and credibility tier for a source registry entry after independent cross-referencing.
+ * Marks a source registry entry as verified after passing integrity and provenance checks.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} credibilityTier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedDate]
- * @param {ActionParam.PrimitiveType<"string">} sourceName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationDate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceType
  * @param {ActionParam.PrimitiveType<"string">} sourceUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +172,7 @@ export namespace verifySourceRegistry {
 export interface verifySourceRegistry extends ActionDefinition<verifySourceRegistry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifySourceRegistry';
-    description: 'Update the last verified date and credibility tier for a source registry entry after independent cross-referencing.';
+    description: 'Marks a source registry entry as verified after passing integrity and provenance checks.';
     displayName: 'Verify Source Registry';
     modifiedEntities: {
       SourceRegistryEntry: {

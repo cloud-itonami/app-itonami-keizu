@@ -17,24 +17,33 @@ import type {
 
 export namespace CommitteeMembership {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'committeeName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isChairperson'
     | 'joinedDate'
     | 'leftDate'
-    | 'membershipType'
-    | 'sourceDocumentId'
+    | 'membershipRole'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly holdingRole: $SingleLinkAccessor<PublicRole>;
+    readonly publicRole: $SingleLinkAccessor<PublicRole>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,6 +83,12 @@ export namespace CommitteeMembership {
     /**
      *   property status: active
      *
+     *   display name: 'IsChairperson'
+     */
+    readonly isChairperson: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'JoinedDate'
      */
     readonly joinedDate: $PropType['timestamp'] | undefined;
@@ -86,15 +101,21 @@ export namespace CommitteeMembership {
     /**
      *   property status: active
      *
-     *   display name: 'MembershipType'
+     *   display name: 'MembershipRole'
      */
-    readonly membershipType: $PropType['string'] | undefined;
+    readonly membershipRole: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceDocumentId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceDocumentId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface CommitteeMembership extends $ObjectTypeDefinition {
     strictProps: CommitteeMembership.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CommitteeMembership';
-    description: 'A sourced record linking a public role to a specific committee or commission, capturing composition facts.';
+    description: "A record of a public role's membership in a specific government committee or commission.";
     displayName: 'Committee Membership';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface CommitteeMembership extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      holdingRole: $ObjectMetadata.Link<PublicRole, false>;
+      publicRole: $ObjectMetadata.Link<PublicRole, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,6 +224,12 @@ export interface CommitteeMembership extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsChairperson'
+       */
+      isChairperson: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'JoinedDate'
        */
       joinedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -209,15 +242,21 @@ export interface CommitteeMembership extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MembershipType'
+       *   display name: 'MembershipRole'
        */
-      membershipType: $PropertyDef<'string', 'nullable', 'single'>;
+      membershipRole: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceDocumentId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceDocumentId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
